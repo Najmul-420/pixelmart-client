@@ -131,16 +131,12 @@ function RegisterInner() {
       setError("Password must be at least 6 characters and include both an uppercase and a lowercase letter.");
       return;
     }
-    if (password !== confirmPassword) {
+    if (confirmPassword.length > 0 && password !== confirmPassword) {
       setError("Passwords do not match.");
       return;
     }
-    if (!cleanImage) {
-      setError("Please add a profile photo — paste an image URL or upload a file.");
-      return;
-    }
-    if (!isHttpUrl(cleanImage)) {
-      setError("Profile photo must be a valid http(s) image URL.");
+    if (cleanImage && !isHttpUrl(cleanImage)) {
+      setError("Profile photo must be a valid http(s) image URL, or leave it blank.");
       return;
     }
 
@@ -150,7 +146,7 @@ function RegisterInner() {
         name: cleanName,
         email: cleanEmail,
         password,
-        image: cleanImage,
+        image: cleanImage || undefined,
       });
 
       if (result.error) {
@@ -211,7 +207,9 @@ function RegisterInner() {
       <form onSubmit={handleSubmit} className="mt-6 space-y-4" noValidate>
         {/* Profile photo */}
         <div>
-          <span className="label">Profile photo</span>
+          <span className="label">
+            Profile photo (optional)
+          </span>
           <div className="rounded-2xl border border-ink/10 bg-cream p-3.5">
             <div className="flex items-center gap-3.5">
               <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl border border-ink/10 bg-ink">
@@ -258,8 +256,8 @@ function RegisterInner() {
                 </div>
                 <p className="mt-1.5 text-[11.5px] leading-snug text-muted">
                   {photoMode === "url"
-                    ? "Paste a hosted photo link (https://…)."
-                    : "Upload a PNG/JPG/WebP under 5 MB via imgbb."}
+                    ? "Optional — paste a hosted photo link (https://…), or leave blank for an avatar with your initials."
+                    : "Optional — upload a PNG/JPG/WebP under 5 MB via imgbb, or leave blank."}
                 </p>
               </div>
             </div>
@@ -381,7 +379,7 @@ function RegisterInner() {
 
         <div>
           <label htmlFor="register-confirm" className="label">
-            Confirm password
+            Confirm password (optional)
           </label>
           <div className="relative">
             <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
@@ -391,9 +389,8 @@ function RegisterInner() {
               autoComplete="new-password"
               value={confirmPassword}
               onChange={(event) => setConfirmPassword(event.target.value)}
-              placeholder="Repeat your password"
+              placeholder="Repeat your password (optional)"
               className="input pl-10"
-              required
             />
           </div>
           {confirmPassword.length > 0 && !passwordsMatch && (
